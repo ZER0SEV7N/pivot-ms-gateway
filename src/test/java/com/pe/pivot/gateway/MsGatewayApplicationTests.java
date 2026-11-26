@@ -11,8 +11,8 @@ import org.junit.jupiter.api.Test;
 class MsGatewayApplicationTests {
 
   @Test
-  @DisplayName("Should instantiate MsGatewayApplication successfully")
-  void shouldInstantiateApplicationSuccessfully() {
+  @DisplayName("Should be instantiate MsGatewayApplication successfully")
+  void shouldBeInstantiateApplicationSuccessfully() {
     // Arrange & Act
     MsGatewayApplication application = new MsGatewayApplication();
 

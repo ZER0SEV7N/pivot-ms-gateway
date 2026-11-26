@@ -26,8 +26,8 @@ class GatewayFallbackControllerTest {
   }
 
   @Test
-  @DisplayName("Should return 503 Service Unavailable fallback response with service details")
-  void shouldReturnServiceUnavailableFallbackResponse() {
+  @DisplayName("Should be return 503 Service Unavailable with service details (happy path)")
+  void shouldBeReturnServiceUnavailableFallbackResponse() {
     // Arrange
     String targetService = "ms-account";
     MockServerHttpRequest request =
@@ -39,15 +39,14 @@ class GatewayFallbackControllerTest {
 
     // Assert
     StepVerifier.create(resultMono)
-            .assertNext(
-                    response -> {
-                      assertNotNull(response.timestamp());
-                      assertEquals(HttpStatus.SERVICE_UNAVAILABLE.value(), response.status());
-                      assertEquals("Service Unavailable (Circuit Breaker Triggered)",
-                              response.error());
-                      assertTrue(response.message().contains(targetService));
-                      assertEquals("/api/v1/accounts", response.path());
-                    })
+            .assertNext(response -> {
+              assertNotNull(response.timestamp());
+              assertEquals(HttpStatus.SERVICE_UNAVAILABLE.value(), response.status());
+              assertEquals("Service Unavailable (Circuit Breaker Triggered)",
+                      response.error());
+              assertTrue(response.message().contains(targetService));
+              assertEquals("/api/v1/accounts", response.path());
+            })
             .verifyComplete();
   }
 }

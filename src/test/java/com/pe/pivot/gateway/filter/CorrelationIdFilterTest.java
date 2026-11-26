@@ -37,36 +37,31 @@ class CorrelationIdFilterTest {
   }
 
   @Test
-  @DisplayName("Should generate a new X-Correlation-Id when request header is missing")
-  void shouldGenerateCorrelationIdWhenMissing() {
+  @DisplayName("Should be generate a new X-Correlation-Id when the header is missing "
+          + "(happy path)")
+  void shouldBeGenerateCorrelationIdWhenHeaderIsMissing() {
     // Arrange
     MockServerHttpRequest request = MockServerHttpRequest.get("/api/v1/customers").build();
     MockServerWebExchange exchange = MockServerWebExchange.from(request);
-    ArgumentCaptor<ServerWebExchange> captor = ArgumentCaptor.forClass(ServerWebExchange.class);
+    ArgumentCaptor<ServerWebExchange> captor =
+            ArgumentCaptor.forClass(ServerWebExchange.class);
 
-    // Act & Assert
+    // Act
     StepVerifier.create(filter.filter(exchange, chain)).verifyComplete();
 
+    // Assert
     verify(chain).filter(captor.capture());
-    String generatedId =
-            captor
-                    .getValue()
-                    .getRequest()
-                    .getHeaders()
-                    .getFirst(CorrelationIdFilter.CORRELATION_ID_HEADER);
+    String generatedId = captor.getValue().getRequest().getHeaders()
+            .getFirst(CorrelationIdFilter.CORRELATION_ID_HEADER);
     assertNotNull(generatedId);
-    assertEquals(
-            generatedId,
-            exchange
-                    .getResponse()
-                    .getHeaders()
-                    .getFirst(CorrelationIdFilter.CORRELATION_ID_HEADER));
+    assertEquals(generatedId, exchange.getResponse().getHeaders()
+            .getFirst(CorrelationIdFilter.CORRELATION_ID_HEADER));
     assertEquals(Ordered.HIGHEST_PRECEDENCE, filter.getOrder());
   }
 
   @Test
-  @DisplayName("Should preserve existing X-Correlation-Id when provided by client")
-  void shouldPreserveExistingCorrelationIdWhenPresent() {
+  @DisplayName("Should be preserve an existing X-Correlation-Id provided by the client")
+  void shouldBePreserveExistingCorrelationId() {
     // Arrange
     String existingId = "corr-pivot-998877";
     MockServerHttpRequest request =
@@ -74,55 +69,42 @@ class CorrelationIdFilterTest {
                     .header(CorrelationIdFilter.CORRELATION_ID_HEADER, existingId)
                     .build();
     MockServerWebExchange exchange = MockServerWebExchange.from(request);
-    ArgumentCaptor<ServerWebExchange> captor = ArgumentCaptor.forClass(ServerWebExchange.class);
+    ArgumentCaptor<ServerWebExchange> captor =
+            ArgumentCaptor.forClass(ServerWebExchange.class);
 
-    // Act & Assert
+    // Act
     StepVerifier.create(filter.filter(exchange, chain)).verifyComplete();
 
+    // Assert
     verify(chain).filter(captor.capture());
-    assertEquals(
-            existingId,
-            captor
-                    .getValue()
-                    .getRequest()
-                    .getHeaders()
-                    .getFirst(CorrelationIdFilter.CORRELATION_ID_HEADER));
-    assertEquals(
-            existingId,
-            exchange
-                    .getResponse()
-                    .getHeaders()
-                    .getFirst(CorrelationIdFilter.CORRELATION_ID_HEADER));
+    assertEquals(existingId, captor.getValue().getRequest().getHeaders()
+            .getFirst(CorrelationIdFilter.CORRELATION_ID_HEADER));
+    assertEquals(existingId, exchange.getResponse().getHeaders()
+            .getFirst(CorrelationIdFilter.CORRELATION_ID_HEADER));
   }
 
   @Test
-  @DisplayName("Should generate a new X-Correlation-Id when request header is blank")
-  void shouldGenerateCorrelationIdWhenBlank() {
+  @DisplayName("Should be generate a new X-Correlation-Id when the header is blank")
+  void shouldBeGenerateCorrelationIdWhenHeaderIsBlank() {
     // Arrange
     MockServerHttpRequest request =
             MockServerHttpRequest.get("/api/v1/transactions")
                     .header(CorrelationIdFilter.CORRELATION_ID_HEADER, "   ")
                     .build();
     MockServerWebExchange exchange = MockServerWebExchange.from(request);
-    ArgumentCaptor<ServerWebExchange> captor = ArgumentCaptor.forClass(ServerWebExchange.class);
+    ArgumentCaptor<ServerWebExchange> captor =
+            ArgumentCaptor.forClass(ServerWebExchange.class);
 
-    // Act & Assert
+    // Act
     StepVerifier.create(filter.filter(exchange, chain)).verifyComplete();
 
+    // Assert
     verify(chain).filter(captor.capture());
-    String generatedId =
-            captor
-                    .getValue()
-                    .getRequest()
-                    .getHeaders()
-                    .getFirst(CorrelationIdFilter.CORRELATION_ID_HEADER);
+    String generatedId = captor.getValue().getRequest().getHeaders()
+            .getFirst(CorrelationIdFilter.CORRELATION_ID_HEADER);
     assertNotNull(generatedId);
     assertNotEquals("   ", generatedId);
-    assertEquals(
-            generatedId,
-            exchange
-                    .getResponse()
-                    .getHeaders()
-                    .getFirst(CorrelationIdFilter.CORRELATION_ID_HEADER));
+    assertEquals(generatedId, exchange.getResponse().getHeaders()
+            .getFirst(CorrelationIdFilter.CORRELATION_ID_HEADER));
   }
 }

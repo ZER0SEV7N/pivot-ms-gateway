@@ -3,6 +3,7 @@ package com.pe.pivot.gateway.filter;
 import java.util.Optional;
 import java.util.UUID;
 import lombok.extern.slf4j.Slf4j;
+import org.jspecify.annotations.NonNull;
 import org.springframework.cloud.gateway.filter.GatewayFilterChain;
 import org.springframework.cloud.gateway.filter.GlobalFilter;
 import org.springframework.core.Ordered;
@@ -30,7 +31,7 @@ public class CorrelationIdFilter implements GlobalFilter, Ordered {
    * @return - a Mono that indicates when request processing is complete
    */
   @Override
-  public Mono<Void> filter(ServerWebExchange exchange, GatewayFilterChain chain) {
+  public @NonNull Mono<Void> filter(ServerWebExchange exchange, GatewayFilterChain chain) {
     // Retrieve the correlation ID from the request headers, or generate a new one if not present
     String correlationId =
             Optional.ofNullable(

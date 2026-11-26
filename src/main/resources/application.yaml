@@ -3,4 +3,13 @@ spring:
     name: ms-gateway
   config:
     import:
-      - "optional:configserver:http://localhost:8888"
+      - "optional:configserver:${CONFIG_SERVER_URI:http://localhost:8888}"
+      - "optional:vault://"
+  cloud:
+    vault:
+      uri: ${VAULT_URI:http://localhost:8200}
+      token: ${VAULT_TOKEN:pivot-root-token}
+      kv:
+        enabled: true
+        backend: secret
+        default-context: pivot-bank
